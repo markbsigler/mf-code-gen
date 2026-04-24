@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cobol-large"
+name = "mf-code-gen"
 version = "0.1.0"
 description = "Deterministic COBOL mega-program generator for coverage testing"
 readme = "README.md"

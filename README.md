@@ -1,4 +1,4 @@
-# cobol-large
+# mf-code-gen
 
 A deterministic generator that produces a **1,000,000+ line IBM COBOL program** designed specifically for evaluating unit-testing and code-coverage tools.
 
@@ -19,7 +19,7 @@ Coverage-analysis tools need programs with rich, non-trivial branching to exerci
 ## Project Structure
 
 ```text
-cobol-large/
+mf-code-gen/
 ├── tools/
 │   ├── generate_cobol.py        # Deterministic Python 3 generator
 │   └── validate_outputs.sh      # Line-count and SHA-256 validation
