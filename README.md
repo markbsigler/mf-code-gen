@@ -1,54 +1,90 @@
 # mf-code-gen
 
-A deterministic generator that produces a **1,000,000+ line IBM COBOL program** designed specifically for evaluating unit-testing and code-coverage tools.
+A deterministic generator that produces **1,000,000+ line programs** in IBM COBOL and IBM PL/I, designed specifically for evaluating unit-testing and code-coverage tools.
 
 ## Why
 
-Coverage-analysis tools need programs with rich, non-trivial branching to exercise their path-detection and MC/DC algorithms. Real production COBOL is hard to share and rarely covers every language construct in one compilation unit. This project fills that gap with a single, self-contained program that:
+Coverage-analysis tools need programs with rich, non-trivial branching to exercise their path-detection and MC/DC algorithms. Real production code is hard to share and rarely covers every language construct in one compilation unit. This project fills that gap with single, self-contained programs that:
 
-- Exercises **107 COBOL construct families** (core language, EXEC SQL, EXEC CICS, COPY/REPLACING, Report Writer, JSON/XML, and more)
-- Contains **16 rotating cluster variants** with distinct branching topologies
-- Ensures **both sides of every conditional** perform distinct data mutations
-- Includes deliberately **unreachable (dead) code** branches for tools that detect dead code
-- Uses **parameterised thresholds** so no two cluster instances are identical
+- Exercise **107 COBOL construct families** and **26 PL/I construct families** (core language, EXEC SQL, EXEC CICS, preprocessor, and more)
+- Contain **16 rotating cluster variants** with distinct branching topologies
+- Ensure **both sides of every conditional** perform distinct data mutations
+- Include deliberately **unreachable (dead) code** branches for tools that detect dead code
+- Use **parameterised thresholds** so no two cluster instances are identical
 
 ## Target Environment
 
-**IBM Enterprise COBOL for z/OS 6.4** — both free-format and fixed-format source profiles.
+- **IBM Enterprise COBOL for z/OS 6.4** — both free-format and fixed-format source profiles.
+- **IBM Enterprise PL/I for z/OS 6.2** — free-format source with `*PROCESS MARGINS(2,100) SOURCE;`.
 
 ## Project Structure
 
 ```text
 mf-code-gen/
 ├── tools/
-│   ├── generate_cobol.py        # Deterministic Python 3 generator
-│   └── validate_outputs.sh      # Line-count and SHA-256 validation
+│   ├── generate_cbl.py            # Deterministic COBOL generator
+│   ├── generate_pli.py            # Deterministic PL/I generator
+│   ├── validate_outputs_cbl.sh    # COBOL line-count and SHA-256 validation
+│   └── validate_outputs_pli.sh    # PL/I line-count and SHA-256 validation
+├── tests/
+│   ├── test_generator_smoke_cbl.py    # COBOL generator smoke test
+│   └── test_generator_smoke_pli.py    # PL/I generator smoke test
 ├── generated/
-│   └── mega_syntax_exerciser.cbl  # The generated 1M+ line program
+│   ├── mega_syntax_exerciser_cbl.cbl  # Generated 1M+ line COBOL program
+│   └── mega_syntax_exerciser_pli.pli  # Generated 1M+ line PL/I program
 ├── validation/
-│   └── coverage_report.json     # Generation metadata & family inventory
-└── spec/
-    └── construct_matrix.json    # Original scope definition
+│   ├── coverage_report_cbl.json   # COBOL generation metadata & family inventory
+│   └── coverage_report_pli.json   # PL/I generation metadata & family inventory
+├── spec/
+│   ├── construct_matrix_cbl.json  # COBOL scope definition
+│   └── construct_matrix_pli.json  # PL/I scope definition
+├── Makefile                       # Build, lint, test, and generate targets
+├── pyproject.toml                 # Project metadata and tool configuration
+└── AGENT.md                       # AI agent development guide
 ```
 
 ## Quick Start
 
+### COBOL
+
 ```bash
-# Generate the program (defaults to 1,000,000 target lines)
-python3 tools/generate_cobol.py \
+# Generate the COBOL program (defaults to 1,000,000 target lines)
+python3 tools/generate_cbl.py \
   --target-lines 1000000 \
-  --output generated/mega_syntax_exerciser.cbl \
-  --report validation/coverage_report.json
+  --output generated/mega_syntax_exerciser_cbl.cbl \
+  --report validation/coverage_report_cbl.json
 
 # Validate line count and SHA-256 checksum
-./tools/validate_outputs.sh \
-  generated/mega_syntax_exerciser.cbl \
-  validation/coverage_report.json
+./tools/validate_outputs_cbl.sh \
+  generated/mega_syntax_exerciser_cbl.cbl \
+  validation/coverage_report_cbl.json
 ```
 
-The generator is fully deterministic — the same `--target-lines` value always produces the same output and checksum.
+### PL/I
 
-## Branching & Coverage Patterns
+```bash
+# Generate the PL/I program (defaults to 1,000,000 target lines)
+python3 tools/generate_pli.py \
+  --target-lines 1000000 \
+  --output generated/mega_syntax_exerciser_pli.pli \
+  --report validation/coverage_report_pli.json
+
+# Validate line count and SHA-256 checksum
+./tools/validate_outputs_pli.sh \
+  generated/mega_syntax_exerciser_pli.pli \
+  validation/coverage_report_pli.json
+```
+
+### Generate Both
+
+```bash
+make generate-all    # generates COBOL and PL/I
+make validate-all    # validates both
+```
+
+Both generators are fully deterministic — the same `--target-lines` value always produces the same output and checksum.
+
+## COBOL Branching & Coverage Patterns
 
 The 16 cluster variants are purpose-built for coverage-tool evaluation:
 
@@ -71,24 +107,70 @@ The 16 cluster variants are purpose-built for coverage-tool evaluation:
 | v14 | Ref-mod boundary | Position 1 and string-length edge cases |
 | v15 | High cyclomatic | 6-way IF-ELSE chain + early-exit loop |
 
+## PL/I Branching & Coverage Patterns
+
+The 16 PL/I cluster variants mirror the COBOL design intent using PL/I syntax:
+
+| Variant | Pattern | Key Feature |
+| ------- | ------- | ----------- |
+| v0 | Compound AND + arithmetic | 3-predicate `&` with dual-arm mutations |
+| v1 | Compound OR + string ops | 3-predicate `\|` with TRANSLATE/TALLY |
+| v2 | Deep nested IF | 5-level nesting, every branch distinct |
+| v3 | Multi-arm SELECT(expr) | 8+ WHEN arms with unique operations |
+| v4 | Guard-clause chain | 5 sequential IF → RETURN patterns |
+| v5 | MC/DC mixed AND/OR | 5-predicate compound conditions |
+| v6 | State-dependent | Branches depend on cross-procedure state |
+| v7 | Boundary loops | DO 0 times, 1 time, WHILE immediate false |
+| v8 | Dead code | Contradictory conditions, never-set flags |
+| v9 | Condition SIGNAL | ON/SIGNAL/REVERT parameterised conditions |
+| v10 | Nested SELECT | SELECT inside SELECT with OTHERWISE |
+| v11 | Div-zero + overflow | ZERODIVIDE guard, FIXEDOVERFLOW handler |
+| v12 | String boundary | SUBSTR first/last, VERIFY, INDEX edge cases |
+| v13 | Mode-based SELECT | ORDINAL-style mode dispatch + compound OR |
+| v14 | Pointer / BASED | ALLOCATE/FREE/NULL() guard patterns |
+| v15 | High cyclomatic | 6-way IF-ELSE chain + DO WHILE with LEAVE |
+
 ## Customisation
 
 ```bash
-# Generate a smaller program for quick smoke tests
-python3 tools/generate_cobol.py --target-lines 50000 \
-  --output generated/small.cbl --report validation/small_report.json
+# Generate a smaller COBOL program for quick smoke tests
+python3 tools/generate_cbl.py --target-lines 50000 \
+  --output generated/small.cbl --report validation/small_coverage_report_cbl.json
 
-# Generate a 2M-line program
-python3 tools/generate_cobol.py --target-lines 2000000 \
-  --output generated/mega2m.cbl --report validation/mega2m_report.json
+# Generate a smaller PL/I program
+python3 tools/generate_pli.py --target-lines 50000 \
+  --output generated/small.pli --report validation/small_coverage_report_pli.json
 ```
 
-The generator scales linearly — cluster count adjusts to hit the target while keeping all 107 construct families and 16 variant types.
+Both generators scale linearly — cluster count adjusts to hit the target while keeping all construct families and 16 variant types.
+
+## Development
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
+```
+
+| Command | Description |
+| ------- | ----------- |
+| `make fmt` | Auto-format with ruff |
+| `make lint` | Lint checks |
+| `make typecheck` | mypy strict mode |
+| `make test` | Run pytest suite |
+| `make check` | Lint + typecheck + test |
+| `make generate-cbl` | Generate COBOL program |
+| `make generate-pli` | Generate PL/I program |
+| `make generate-all` | Generate both COBOL and PL/I |
+| `make validate-cbl` | Validate COBOL output |
+| `make validate-pli` | Validate PL/I output |
+| `make validate-all` | Validate both outputs |
 
 ## Requirements
 
-- Python 3.8+
-- No external dependencies
+- Python 3.10+
+- No runtime dependencies
+- Dev dependencies (pytest, ruff, mypy) installed via `pip install -e '.[dev]'`
 
 ## Author
 

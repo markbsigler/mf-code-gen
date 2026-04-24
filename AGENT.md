@@ -2,9 +2,9 @@
 
 ## Project Purpose
 
-This repository generates a deterministic, million-line COBOL program for coverage and branching evaluation.
+This repository generates deterministic, million-line COBOL and PL/I programs for coverage and branching evaluation.
 
-Primary script: `tools/generate_cobol.py`
+Primary scripts: `tools/generate_cbl.py` and `tools/generate_pli.py`
 
 ## Python Environment
 
@@ -27,15 +27,21 @@ make fmt
 make lint
 make typecheck
 make test
-make generate
+make generate-cbl
 ```
 
 ## Build and Validation
 
-- Generate output:
-  - `python tools/generate_cobol.py --target-lines 1000000 --output generated/mega_syntax_exerciser.cbl --report validation/coverage_report.json`
-- Validate generated output:
-  - `./tools/validate_outputs.sh generated/mega_syntax_exerciser.cbl validation/coverage_report.json`
+- Generate COBOL output:
+  - `python tools/generate_cbl.py --target-lines 1000000 --output generated/mega_syntax_exerciser_cbl.cbl --report validation/coverage_report_cbl.json`
+- Validate COBOL output:
+  - `./tools/validate_outputs_cbl.sh generated/mega_syntax_exerciser_cbl.cbl validation/coverage_report_cbl.json`
+- Generate PL/I output:
+  - `python tools/generate_pli.py --target-lines 1000000 --output generated/mega_syntax_exerciser_pli.pli --report validation/coverage_report_pli.json`
+- Validate PL/I output:
+  - `./tools/validate_outputs_pli.sh generated/mega_syntax_exerciser_pli.pli validation/coverage_report_pli.json`
+- Generate all: `make generate-all`
+- Validate all: `make validate-all`
 
 ## Code Style and Quality
 

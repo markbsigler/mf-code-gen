@@ -11,7 +11,7 @@ def test_generator_cli_smoke(tmp_path: Path) -> None:
     subprocess.run(
         [
             sys.executable,
-            "tools/generate_cobol.py",
+            "tools/generate_cbl.py",
             "--target-lines",
             "5000",
             "--output",

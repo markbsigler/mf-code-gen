@@ -1,0 +1,43 @@
+{
+  "compiler": "IBM Enterprise PL/I for z/OS 6.2",
+  "sourceProfiles": [
+    "free-format"
+  ],
+  "scope": {
+    "strictness": "major syntax families and common variants",
+    "includes": [
+      "core-pli",
+      "exec-sql",
+      "exec-cics",
+      "preprocessor"
+    ]
+  },
+  "families": [
+    "program-structure",
+    "scalar-declarations",
+    "aggregate-declarations",
+    "pointer-based-storage",
+    "controlled-storage",
+    "if-then-else",
+    "select-when",
+    "do-groups",
+    "goto-label",
+    "call-return",
+    "condition-handling",
+    "stream-io",
+    "record-io",
+    "string-handling",
+    "arithmetic-builtins",
+    "array-builtins",
+    "conversion-builtins",
+    "datetime-builtins",
+    "storage-builtins",
+    "bit-operations",
+    "preprocessor-statements",
+    "exec-sql-blocks",
+    "exec-cics-blocks",
+    "type-definitions",
+    "termination",
+    "dead-unreachable-code"
+  ]
+}

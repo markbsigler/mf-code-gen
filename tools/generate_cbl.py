@@ -30,17 +30,21 @@ def build_parser() -> argparse.ArgumentParser:
         description="Generate a million-line COBOL program for coverage testing",
     )
     ap.add_argument(
-        "--target-lines", type=int, default=1_000_000,
+        "--target-lines",
+        type=int,
+        default=1_000_000,
         help="Minimum output line count",
     )
     ap.add_argument(
-        "--output", type=Path,
-        default=Path("generated/mega_syntax_exerciser.cbl"),
+        "--output",
+        type=Path,
+        default=Path("generated/mega_syntax_exerciser_cbl.cbl"),
         help="Output COBOL file",
     )
     ap.add_argument(
-        "--report", type=Path,
-        default=Path("validation/coverage_report.json"),
+        "--report",
+        type=Path,
+        default=Path("validation/coverage_report_cbl.json"),
         help="Coverage / generation metadata report",
     )
     return ap
@@ -57,18 +61,35 @@ def _tag(family: str) -> None:
 
 # ── DATA DIVISION ───────────────────────────────────────────────────────
 
+
 def division_lines() -> list[str]:
     for f in [
-        "identification-division", "environment-division",
-        "configuration-section", "special-names",
-        "input-output-section", "file-control",
-        "file-section", "working-storage", "local-storage",
-        "linkage-section", "report-section",
-        "level-77", "level-88", "level-66-renames",
-        "occurs-indexed", "occurs-depending", "multi-dim-table",
-        "redefines", "justified", "blank-when-zero",
-        "sign-clause", "sync-clause", "usage-comp-comp3-display",
-        "pic-editing", "value-all", "pointer-data-item",
+        "identification-division",
+        "environment-division",
+        "configuration-section",
+        "special-names",
+        "input-output-section",
+        "file-control",
+        "file-section",
+        "working-storage",
+        "local-storage",
+        "linkage-section",
+        "report-section",
+        "level-77",
+        "level-88",
+        "level-66-renames",
+        "occurs-indexed",
+        "occurs-depending",
+        "multi-dim-table",
+        "redefines",
+        "justified",
+        "blank-when-zero",
+        "sign-clause",
+        "sync-clause",
+        "usage-comp-comp3-display",
+        "pic-editing",
+        "value-all",
+        "pointer-data-item",
     ]:
         _tag(f)
     return [
@@ -359,34 +380,66 @@ def division_lines() -> list[str]:
 
 # ── PROCEDURE DIVISION baseline paragraphs ──────────────────────────────
 
+
 def procedure_lines() -> list[str]:
     for f in [
-        "procedure-division", "declaratives", "use-after-error",
-        "perform-varying", "perform-times", "perform-thru",
-        "perform-until", "perform-inline",
-        "if-else-end-if", "evaluate-when-other", "nested-if",
-        "go-to", "alter-obsolete",
-        "set-88-level", "set-index",
-        "search-serial", "search-all-binary",
-        "accept-from-date", "accept-from-time", "display",
-        "initialize", "move-corresponding", "move-all",
+        "procedure-division",
+        "declaratives",
+        "use-after-error",
+        "perform-varying",
+        "perform-times",
+        "perform-thru",
+        "perform-until",
+        "perform-inline",
+        "if-else-end-if",
+        "evaluate-when-other",
+        "nested-if",
+        "go-to",
+        "alter-obsolete",
+        "set-88-level",
+        "set-index",
+        "search-serial",
+        "search-all-binary",
+        "accept-from-date",
+        "accept-from-time",
+        "display",
+        "initialize",
+        "move-corresponding",
+        "move-all",
         "string-unstring",
-        "inspect-tallying", "inspect-replacing", "inspect-converting",
+        "inspect-tallying",
+        "inspect-replacing",
+        "inspect-converting",
         "reference-modification",
-        "arithmetic-add-subtract-multiply-divide", "compute",
-        "on-size-error", "not-on-size-error", "rounded",
-        "file-io-open-close", "file-io-read-write-rewrite",
-        "file-io-start-delete", "file-io-relative",
-        "sort-merge", "release-return",
-        "call-cancel", "goback",
-        "exec-sql", "exec-cics", "copy-replacing",
-        "report-writer-generate", "report-writer-initiate-terminate",
-        "xml-generate", "xml-parse",
-        "json-generate", "json-parse",
+        "arithmetic-add-subtract-multiply-divide",
+        "compute",
+        "on-size-error",
+        "not-on-size-error",
+        "rounded",
+        "file-io-open-close",
+        "file-io-read-write-rewrite",
+        "file-io-start-delete",
+        "file-io-relative",
+        "sort-merge",
+        "release-return",
+        "call-cancel",
+        "goback",
+        "exec-sql",
+        "exec-cics",
+        "copy-replacing",
+        "report-writer-generate",
+        "report-writer-initiate-terminate",
+        "xml-generate",
+        "xml-parse",
+        "json-generate",
+        "json-parse",
         "intrinsic-functions",
-        "continue", "exit-paragraph", "next-sentence",
+        "continue",
+        "exit-paragraph",
+        "next-sentence",
         "compound-condition-and-or",
-        "not-at-end", "not-invalid-key",
+        "not-at-end",
+        "not-invalid-key",
         "file-status-multi-way",
         "boundary-value-patterns",
         "dead-unreachable-code",
@@ -1585,7 +1638,7 @@ def cluster_v7(idx: int) -> list[str]:
     return [
         p,
         "      *>   zero iterations",
-        f"           MOVE 0 TO WS-ODO-COUNT",
+        "           MOVE 0 TO WS-ODO-COUNT",
         "           PERFORM VARYING ODO-IX",
         "               FROM 1 BY 1",
         "               UNTIL ODO-IX > WS-ODO-COUNT",
@@ -1662,7 +1715,7 @@ def cluster_v8(idx: int) -> list[str]:
 def cluster_v9(idx: int) -> list[str]:
     """File-status multi-way + parameterised status check."""
     _tag("rc-file-status-check")
-    statuses = ['00', '10', '22', '23', '35', '46']
+    statuses = ["00", "10", "22", "23", "35", "46"]
     s = statuses[idx % len(statuses)]
     p = f"       RC-FS-{idx:07d}."
     return [
@@ -1741,7 +1794,7 @@ def cluster_v10(idx: int) -> list[str]:
 def cluster_v11(idx: int) -> list[str]:
     """Division-by-zero guard + overflow + dual-arm compute."""
     _tag("rc-divzero-overflow")
-    divisor = (idx % 10)  # will be 0 for every 10th cluster
+    divisor = idx % 10  # will be 0 for every 10th cluster
     p = f"       RC-DZ-{idx:07d}."
     return [
         p,
@@ -1798,7 +1851,7 @@ def cluster_v12(idx: int) -> list[str]:
         "                       TO WS-PART-1",
         "           END-SEARCH",
         f"      *>   search for key {key}",
-        f"           SEARCH ALL WS-ITEM",
+        "           SEARCH ALL WS-ITEM",
         "               AT END",
         "                   MOVE 0 TO WS-TALLY",
         "                   MOVE 'MISS2'",
@@ -1819,7 +1872,7 @@ def cluster_v12(idx: int) -> list[str]:
 def cluster_v13(idx: int) -> list[str]:
     """88-level multi-way + SET + EVALUATE TRUE."""
     _tag("rc-88-level-multiway")
-    modes = ['A', 'B', 'G', 'D']
+    modes = ["A", "B", "G", "D"]
     m = modes[idx % 4]
     p = f"       RC-88-{idx:07d}."
     return [
@@ -1932,14 +1985,27 @@ def cluster_v15(idx: int) -> list[str]:
 
 
 CLUSTER_FNS = [
-    cluster_v0,  cluster_v1,  cluster_v2,  cluster_v3,
-    cluster_v4,  cluster_v5,  cluster_v6,  cluster_v7,
-    cluster_v8,  cluster_v9,  cluster_v10, cluster_v11,
-    cluster_v12, cluster_v13, cluster_v14, cluster_v15,
+    cluster_v0,
+    cluster_v1,
+    cluster_v2,
+    cluster_v3,
+    cluster_v4,
+    cluster_v5,
+    cluster_v6,
+    cluster_v7,
+    cluster_v8,
+    cluster_v9,
+    cluster_v10,
+    cluster_v11,
+    cluster_v12,
+    cluster_v13,
+    cluster_v14,
+    cluster_v15,
 ]
 
 
 # ── trailer ──────────────────────────────────────────────────────────────
+
 
 def trailer_lines() -> list[str]:
     return [
@@ -1949,7 +2015,8 @@ def trailer_lines() -> list[str]:
 
 # ── assembly ─────────────────────────────────────────────────────────────
 
-def generate(target_lines: int) -> tuple[list[str], dict]:
+
+def generate(target_lines: int) -> tuple[list[str], dict[str, object]]:
     _FAMILIES_SEEN.clear()
     lines: list[str] = []
 
@@ -1982,6 +2049,7 @@ def generate(target_lines: int) -> tuple[list[str], dict]:
 
 # ── main ─────────────────────────────────────────────────────────────────
 
+
 def main() -> int:
     args = build_parser().parse_args()
 
@@ -1989,18 +2057,17 @@ def main() -> int:
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        "\n".join(lines) + "\n", encoding="utf-8",
+        "\n".join(lines) + "\n",
+        encoding="utf-8",
     )
 
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(
-        json.dumps(metadata, indent=2) + "\n", encoding="utf-8",
+        json.dumps(metadata, indent=2) + "\n",
+        encoding="utf-8",
     )
 
-    print(
-        f"Wrote {metadata['actual_lines']:,} lines"
-        f" to {args.output}"
-    )
+    print(f"Wrote {metadata['actual_lines']:,} lines to {args.output}")
     print(f"SHA256: {metadata['sha256']}")
     print(f"Families covered: {metadata['families_count']}")
     print(f"Cluster variants: {metadata['cluster_variants']}")
