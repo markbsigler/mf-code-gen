@@ -1,0 +1,38 @@
+{
+  "compiler": "IBM Enterprise COBOL for z/OS 6.4",
+  "sourceProfiles": [
+    "free-format",
+    "fixed-format"
+  ],
+  "scope": {
+    "strictness": "major syntax families and common variants",
+    "includes": [
+      "core-cobol",
+      "exec-sql",
+      "exec-cics",
+      "copy-replacing"
+    ]
+  },
+  "families": [
+    "identification-division",
+    "environment-division",
+    "data-division",
+    "working-storage-and-local-storage",
+    "file-section-and-file-control",
+    "linkage-and-calling",
+    "report-and-screen-section",
+    "declaratives-and-exception-procedures",
+    "arithmetic-statements",
+    "control-flow-if-evaluate-perform",
+    "table-processing-occurs-search-search-all",
+    "string-unstring-inspect",
+    "file-io-open-read-write-rewrite-start-delete-close",
+    "sort-and-merge",
+    "intrinsic-functions",
+    "set-88-level-conditions",
+    "copy-and-replacing",
+    "exec-sql-blocks",
+    "exec-cics-blocks",
+    "termination-goback-stop-run"
+  ]
+}
