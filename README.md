@@ -6,7 +6,7 @@ A deterministic generator that produces **1,000,000+ line programs** in IBM COBO
 
 Coverage-analysis tools need programs with rich, non-trivial branching to exercise their path-detection and MC/DC algorithms. Real production code is hard to share and rarely covers every language construct in one compilation unit. This project fills that gap with single, self-contained programs that:
 
-- Exercise **107 COBOL construct families** and **26 PL/I construct families** (core language, EXEC SQL, EXEC CICS, preprocessor, and more)
+- Exercise **107 COBOL construct families** and **49 PL/I construct families** (core language, EXEC SQL, EXEC CICS, preprocessor, and more)
 - Contain **16 rotating cluster variants** with distinct branching topologies
 - Ensure **both sides of every conditional** perform distinct data mutations
 - Include deliberately **unreachable (dead) code** branches for tools that detect dead code
@@ -21,14 +21,15 @@ Coverage-analysis tools need programs with rich, non-trivial branching to exerci
 
 ```text
 mf-code-gen/
-├── tools/
+├── src/mf_code_gen/
 │   ├── generate_cbl.py            # Deterministic COBOL generator
 │   ├── generate_pli.py            # Deterministic PL/I generator
+│   └── __init__.py                # Package metadata
+├── tests/
+│   └── test_generators.py         # Determinism, CLI, and coverage tests
+├── tools/
 │   ├── validate_outputs_cbl.sh    # COBOL line-count and SHA-256 validation
 │   └── validate_outputs_pli.sh    # PL/I line-count and SHA-256 validation
-├── tests/
-│   ├── test_generator_smoke_cbl.py    # COBOL generator smoke test
-│   └── test_generator_smoke_pli.py    # PL/I generator smoke test
 ├── generated/
 │   ├── mega_syntax_exerciser_cbl.cbl  # Generated 1M+ line COBOL program
 │   └── mega_syntax_exerciser_pli.pli  # Generated 1M+ line PL/I program
@@ -39,7 +40,8 @@ mf-code-gen/
 │   ├── construct_matrix_cbl.json  # COBOL scope definition
 │   └── construct_matrix_pli.json  # PL/I scope definition
 ├── Makefile                       # Build, lint, test, and generate targets
-├── pyproject.toml                 # Project metadata and tool configuration
+├── pyproject.toml                 # Dependencies + tool configuration
+├── uv.lock                        # Committed lockfile
 └── AGENT.md                       # AI agent development guide
 ```
 
@@ -49,7 +51,7 @@ mf-code-gen/
 
 ```bash
 # Generate the COBOL program (defaults to 1,000,000 target lines)
-python3 tools/generate_cbl.py \
+uv run generate-cobol \
   --target-lines 1000000 \
   --output generated/mega_syntax_exerciser_cbl.cbl \
   --report validation/coverage_report_cbl.json
@@ -64,7 +66,7 @@ python3 tools/generate_cbl.py \
 
 ```bash
 # Generate the PL/I program (defaults to 1,000,000 target lines)
-python3 tools/generate_pli.py \
+uv run generate-pli \
   --target-lines 1000000 \
   --output generated/mega_syntax_exerciser_pli.pli \
   --report validation/coverage_report_pli.json
@@ -134,11 +136,11 @@ The 16 PL/I cluster variants mirror the COBOL design intent using PL/I syntax:
 
 ```bash
 # Generate a smaller COBOL program for quick smoke tests
-python3 tools/generate_cbl.py --target-lines 50000 \
+uv run generate-cobol --target-lines 50000 \
   --output generated/small.cbl --report validation/small_coverage_report_cbl.json
 
 # Generate a smaller PL/I program
-python3 tools/generate_pli.py --target-lines 50000 \
+uv run generate-pli --target-lines 50000 \
   --output generated/small.pli --report validation/small_coverage_report_pli.json
 ```
 
@@ -147,18 +149,18 @@ Both generators scale linearly — cluster count adjusts to hit the target while
 ## Development
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e '.[dev]'
+# Create the environment, install locked dependencies, and enable hooks
+make install     # or: uv sync --locked && uv run pre-commit install
 ```
 
 | Command | Description |
 | ------- | ----------- |
-| `make fmt` | Auto-format with ruff |
-| `make lint` | Lint checks |
+| `make fmt` | Auto-fix and format with ruff |
+| `make lint` | Lint checks (ruff) |
+| `make format-check` | Verify formatting (ruff) |
 | `make typecheck` | mypy strict mode |
-| `make test` | Run pytest suite |
-| `make check` | Lint + typecheck + test |
+| `make test` | Run pytest with coverage |
+| `make check` | Lint + format check + typecheck + test |
 | `make generate-cbl` | Generate COBOL program |
 | `make generate-pli` | Generate PL/I program |
 | `make generate-all` | Generate both COBOL and PL/I |
@@ -168,9 +170,10 @@ pip install -e '.[dev]'
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.11+
+- [uv](https://docs.astral.sh/uv/) for dependency management
 - No runtime dependencies
-- Dev dependencies (pytest, ruff, mypy) installed via `pip install -e '.[dev]'`
+- Dev dependencies (pytest, pytest-cov, ruff, mypy) installed via `uv sync`
 
 ## Author
 
