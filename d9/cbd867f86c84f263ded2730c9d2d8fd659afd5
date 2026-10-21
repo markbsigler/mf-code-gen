@@ -1,0 +1,34 @@
+.github/workflows/ci.yml
+  h_85ea3c1869612c 1-40
+.gitignore
+  h_85ea3c1869612c 14-16
+.pre-commit-config.yaml
+  h_85ea3c1869612c 1-38
+.python-version
+  h_85ea3c1869612c 1
+AGENT.md
+  h_85ea3c1869612c 7,11-12,17,23-27,34,38,47-48,61
+Makefile
+  h_85ea3c1869612c 1,3,5-8,10,12-13,15,17-19,21-22,24-26,28-42,44-45,47-57,60,62,64,67-71
+README.md
+  h_85ea3c1869612c 9,24,27-30,43-44,54,69,139,143,152-153,158-160,162-163,173-174,176
+pyproject.toml
+  h_85ea3c1869612c 2-3,10-12,16-26,29,31-35,39-48,50-53,55,58-59,62-83,85-93,95,97,99-104,106,108,110-139
+src/mf_code_gen/__init__.py
+  h_85ea3c1869612c 1-11
+tests/test_generators.py
+  h_85ea3c1869612c 1-5,9-32,34-37,39-116,120,123-124,126,133-134,139
+uv.lock
+  h_85ea3c1869612c 1-669
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d9cbd867f86c84f263ded2730c9d2d8fd659afd5",
+  "prompts": {},
+  "humans": {
+    "h_85ea3c1869612c": {
+      "author": "Mark B. Sigler <markbsigler@gmail.com>"
+    }
+  }
+}
